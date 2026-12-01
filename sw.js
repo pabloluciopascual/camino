@@ -1,6 +1,6 @@
 // Service worker: cachea la app para que funcione sin conexión.
 // Si cambias index.html, sube VERSION (v1 -> v2) para forzar la actualización.
-const VERSION = "camino-v3";
+const VERSION = "camino-v4";
 const ASSETS = [
   "./",
   "./index.html",
@@ -19,7 +19,9 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
+      // Solo borra cachés antiguas de Camino: otras apps del mismo dominio
+      // (p. ej. Preparación atlética, prefijo "pfa-") tienen las suyas.
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("camino-") && k !== VERSION).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
